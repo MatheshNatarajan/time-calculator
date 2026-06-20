@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aeva — Sign In</title>
+    <meta
+      name="description"
+      content="Track your freelance hours, calculate earnings, and manage projects with ease."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --accent: #6366f1;
+        --accent2: #818cf8;
+        --text: #0f172a;
+        --muted: #64748b;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--text);
+      }
+      /* Animated background orbs */
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.25;
+        animation: float 8s ease-in-out infinite;
+      }
+      .bg-orb:nth-child(1) {
+        width: 500px;
+        height: 500px;
+        background: #e0e7ff;
+        top: -150px;
+        left: -100px;
+        animation-delay: 0s;
+      }
+      .bg-orb:nth-child(2) {
+        width: 400px;
+        height: 400px;
+        background: #f0f9ff;
+        bottom: -100px;
+        right: -80px;
+        animation-delay: 3s;
+      }
+      .bg-orb:nth-child(3) {
+        width: 300px;
+        height: 300px;
+        background: #fae8ff;
+        top: 50%;
+        left: 60%;
+        animation-delay: 5s;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(20px, -20px) scale(1.05);
+        }
+        66% {
+          transform: translate(-15px, 15px) scale(0.97);
+        }
+      }
+      .login-card {
+        position: relative;
+        z-index: 10;
+        background: var(--card);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 48px 40px;
+        width: 420px;
+        max-width: 95vw;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 32px;
+      }
+      .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 8px 20px var(--accent-glow);
+      }
+      .logo-text {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text);
+      }
+      .logo-sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--text) 30%, var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 36px;
+        line-height: 1.5;
+      }
+      /* Google Sign In */
+      #google-signin-area {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        min-height: 48px;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 20px 0;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .guest-btn {
+        width: 100%;
+        padding: 14px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .guest-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .guest-form {
+        display: none;
+        margin-top: 16px;
+      }
+      .guest-form.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .form-group {
+        margin-bottom: 14px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        transition: all 0.2s ease;
+      }
+      .form-group input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .submit-btn {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+      }
+      .submit-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+      }
+      .google-notice {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 24px;
+        line-height: 1.6;
+      }
+      .google-notice span {
+        color: var(--accent2);
+      }
+      .error-msg {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 8px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+
+    <div class="login-card">
+      <div class="logo">
+        <div class="logo-icon">💠</div>
+        <div>
+          <div class="logo-text">Aeva</div>
+          <div class="logo-sub">Freelance Edition</div>
+        </div>
+      </div>
+
+      <h1>Welcome back</h1>
+      <p class="subtitle">
+        Sign in to track your hours, manage projects, and calculate your
+        earnings.
+      </p>
+
+      <div id="google-signin-area">
+        <div
+          id="g_id_onload"
+          data-client_id=""
+          data-callback="handleGoogleLogin"
+          data-auto_prompt="false"
+        ></div>
+        <div id="google-btn-container"></div>
+        <p
+          id="google-unavailable"
+          style="
+            display: none;
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+          "
+        >
+          🔑 Add your <strong>GOOGLE_CLIENT_ID</strong> in
+          <code
+            style="
+              background: rgba(255, 255, 255, 0.1);
+              padding: 2px 6px;
+              border-radius: 4px;
+            "
+            >.env</code
+          >
+          to enable Google Sign-In
+        </p>
+      </div>
+
+      <div class="divider">or continue without Google</div>
+
+      <button
+        class="guest-btn"
+        onclick="toggleGuestForm()"
+        id="guest-toggle-btn"
+      >
+        <span>👤</span> Sign in as Guest
+      </button>
+
+      <div class="guest-form" id="guest-form">
+        <div class="form-group" style="margin-top: 14px">
+          <label>Your Name</label>
+          <input type="text" id="guest-name" placeholder="e.g. John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            id="guest-email"
+            placeholder="e.g. john@example.com"
+          />
+        </div>
+        <div class="error-msg" id="guest-error">Please fill in all fields.</div>
+        <button class="submit-btn" onclick="guestLogin()">Continue →</button>
+      </div>
+
+      <p class="google-notice">
+        Your data is stored securely in <span>MongoDB</span><br />
+        and synced across all your devices.
+      </p>
+    </div>
+
+    <script>
+      // Load config and init Google Sign-In
+      async function initApp() {
+        try {
+          const res = await fetch("/api/config");
+          const { googleClientId } = await res.json();
+
+          if (googleClientId && googleClientId !== "YOUR_GOOGLE_CLIENT_ID") {
+            const onload = document.getElementById("g_id_onload");
+            onload.dataset.clientId = googleClientId;
+            google.accounts.id.initialize({
+              client_id: googleClientId,
+              callback: handleGoogleLogin,
+            });
+            google.accounts.id.renderButton(
+              document.getElementById("google-btn-container"),
+              {
+                theme: "filled_black",
+                size: "large",
+                shape: "pill",
+                width: 340,
+                text: "signin_with",
+              },
+            );
+          } else {
+            document.getElementById("google-unavailable").style.display =
+              "block";
+          }
+        } catch (e) {
+          document.getElementById("google-unavailable").style.display = "block";
+        }
+      }
+
+      // Check if already logged in
+      const token = localStorage.getItem("aeva_token");
+      if (token) window.location.href = "/app.html";
+
+      window.addEventListener("load", initApp);
+
+      async function handleGoogleLogin(response) {
+        try {
+          const res = await fetch("/api/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ credential: response.credential }),
+          });
+          const data = await res.json();
+          if (data.token) {
+            localStorage.setItem("aeva_token", data.token);
+            localStorage.setItem("aeva_user", JSON.stringify(data.user));
+            window.location.href = "/app.html";
+          }
+        } catch (e) {
+          alert("Google login failed. Please try guest login.");
+        }
+      }
+
+      function toggleGuestForm() {
+        const form = document.getElementById("guest-form");
+        const btn = document.getElementById("guest-toggle-btn");
+        form.classList.toggle("show");
+        btn.textContent = form.classList.contains("show")
+          ? "✕ Cancel"
+          : "👤 Sign in as Guest";
+      }
+
+      async function guestLogin() {
+        const name = document.getElementById("guest-name").value.trim();
+        const email = document.getElementById("guest-email").value.trim();
+        const errEl = document.getElementById("guest-error");
+
+        if (!name || !email) {
+          errEl.style.display = "block";
+          errEl.textContent = "Please fill in all fields.";
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          errEl.style.display = "block";
+          errEl.textContent = "Please enter a valid email address.";
+          return;
+        }
+        errEl.style.display = "none";
+
+        try {
+          const res = await fetch("/api/auth/guest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email }),
+          });
+          const data = await res.json();
+          if (data.token) {
+            localStorage.setItem("aeva_token", data.token);
+            localStorage.setItem("aeva_user", JSON.stringify(data.user));
+            window.location.href = "/app.html";
+          } else {
+            errEl.style.display = "block";
+            errEl.textContent = data.error || "Login failed. Try again.";
+          }
+        } catch (e) {
+          errEl.style.display = "block";
+          errEl.textContent = "Network error. Is the server running?";
+        }
+      }
+    </script>
+  </body>
+</html>
